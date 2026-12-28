@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in review · Gideon Ekirigwe</title>
+<style>
+*{box-sizing:border-box}body{background:#09121e;color:#edf4fa;font:16px/1.55 system-ui;margin:0 auto;padding:28px 0;width:min(1100px,92%)}header,section,.tools,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}header,details{border-bottom:1px solid #28394a;padding:16px 0}header b{font-size:21px;letter-spacing:-1px}small,label{font:600 12px monospace;letter-spacing:1px;color:#6ce2cf}h1{font-size:clamp(38px,6vw,72px);line-height:1.1;letter-spacing:-.06em;margin:46px 0 10px}p,footer,time,#total{color:#abc0d4}section{margin:30px 0}article{flex:1;background:#122235;border:1px solid #28394a;border-radius:12px;padding:18px}strong{display:block;font-size:34px}article:after{content:"";display:block;margin-top:7px;background:var(--tone);height:4px;width:var(--width)}
+.tools{flex-wrap:wrap}input,select{border:1px solid #425366;border-radius:7px;padding:12px;color:inherit;background:#122235;font:inherit;max-width:100%}
+summary{cursor:pointer;justify-content:flex-start;display:grid;grid-template-columns:78px 1.5fr 1fr 100px 20px}summary:hover{color:#6ce2cf}summary:after{content:"+"}details[open] summary:after{content:"−"}em{font:700 12px monospace;color:#ffac8f;background:#43292a;text-align:center;padding:6px;border-radius:6px}em.LOW{color:#90d5ff;background:#193956}code{color:#a5bfd8}footer{margin:32px 0;font-size:14px}
+@media(max-width:730px){section{display:grid;grid-template-columns:1fr 1fr}summary{grid-template-columns:60px 1fr 18px}summary:after{grid-area:1/3}code,time{grid-column:2}small{letter-spacing:0}article{padding:12px}.tools input{width:100%}}
+</style>
+<header><b>GE<span style="color:#6ce2cf">.</span> / Cloud lab</b><small>OFFLINE SIMULATION</small></header>
+<h1>Sign-in review</h1>
+<p>Fictional CloudTrail records · 28 December 2026 · UTC</p>
+<section id="metrics"></section>
+<h2>Alert queue</h2>
+<div class="tools">
+<select id="level" aria-label="Priority"><option value="">All priorities</option><option>HIGH</option><option>LOW</option></select>
+<input type="search" id="query" aria-label="Search alerts" placeholder="Filter by IP, user or rule">
+<span id="total" aria-live="polite"></span></div>
+<p>Select an alert to see the evidence and a suggested check.</p>
+<div id="queue"></div>
+<footer>Gideon Ekirigwe · Python + SQLite<br>Five failures from one IP within five minutes trigger an extra alert. This lab counts individual failures and their pattern separately. A match alone cannot confirm a compromise.</footer>
+<script>
+const data = {"events": 8, "alerts": [{"timestamp": "2026-12-28T09:22:00+00:00", "severity": "HIGH", "message": "Repeated failed login attempts", "user": "Multiple or single user", "source_ip": "192.0.2.50", "attempts": 5, "window_minutes": 5, "review": "Compare the identities and timestamps. A shared network may group unrelated users."}, {"timestamp": "2026-12-28T09:05:00+00:00", "severity": "HIGH", "message": "Root account login detected", "user": "Root", "source_ip": "198.51.100.20", "review": "Confirm who used root and check whether the activity was authorised."}, {"timestamp": "2026-12-28T09:22:00+00:00", "severity": "LOW", "message": "Failed login detected", "user": "TestUser", "source_ip": "192.0.2.50", "review": "Look for other failures nearby. One failed attempt may be a typing error."}, {"timestamp": "2026-12-28T09:21:30+00:00", "severity": "LOW", "message": "Failed login detected", "user": "TestUser", "source_ip": "192.0.2.50", "review": "Look for other failures nearby. One failed attempt may be a typing error."}, {"timestamp": "2026-12-28T09:21:00+00:00", "severity": "LOW", "message": "Failed login detected", "user": "TestUser", "source_ip": "192.0.2.50", "review": "Look for other failures nearby. One failed attempt may be a typing error."}, {"timestamp": "2026-12-28T09:20:30+00:00", "severity": "LOW", "message": "Failed login detected", "user": "TestUser", "source_ip": "192.0.2.50", "review": "Look for other failures nearby. One failed attempt may be a typing error."}, {"timestamp": "2026-12-28T09:20:00+00:00", "severity": "LOW", "message": "Failed login detected", "user": "TestUser", "source_ip": "192.0.2.50", "review": "Look for other failures nearby. One failed attempt may be a typing error."}, {"timestamp": "2026-12-28T09:10:00+00:00", "severity": "LOW", "message": "Failed login detected", "user": "David", "source_ip": "203.0.113.15", "review": "Look for other failures nearby. One failed attempt may be a typing error."}]};
+const get = id => document.getElementById(id);
+const make = (tag,text) => {
+  const el=document.createElement(tag);
+  el.textContent=text;
+  return el;
+};
+const alerts=data.alerts;
+const high=alerts.filter(a=>a.severity==='HIGH').length;
+for (const [label,value,color] of [['EVENTS',data.events,'#6ce2cf'],['ALERTS',alerts.length,'#bac5ff'],['HIGH',high,'#ffac8f'],['LOW',alerts.length-high,'#90d5ff']]){
+  const tile=document.createElement('article');
+  tile.append(make('small',label),make('strong',value));
+  tile.style.setProperty('--tone',color);
+  tile.style.setProperty('--width',100*value/Math.max(1,data.events,alerts.length)+'%');
+  get('metrics').append(tile);
+}
+function render(){
+  const search=get('query').value.trim().toLowerCase();
+  const level=get('level').value;
+  const rows=alerts.filter(a=>(!level||level===a.severity)&&[a.user,a.message,a.source_ip].join(' ').toLowerCase().includes(search));
+  get('total').textContent=rows.length+' of '+alerts.length+' alerts';
+  get('queue').replaceChildren();
+  for(const a of rows){
+    const row=document.createElement('details');
+    const title=document.createElement('summary');
+    const badge=make('em',a.severity);
+    badge.className=a.severity;
+    title.append(badge,make('b',a.message),make('code',a.source_ip),make('time',a.timestamp.slice(11,19)));
+    const evidence=a.attempts ? 'Threshold reached · 5 failures within 5 minutes from this IP' : 'Identity · '+a.user;
+    row.append(title,make('p',evidence),make('div',a.review));
+    get('queue').append(row);
+  }
+}
+get('query').oninput=render;
+get('level').onchange=render;
+render();
+</script></html>
