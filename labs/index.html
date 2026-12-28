@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in investigation | Gideon Ekirigwe</title>
+<link rel="stylesheet" href="../css/style.css">
+</head><body>
+<header><a class="logo" href="../index.html">GE<span>.</span></a><nav><a href="../index.html" >Home</a><a href="../projects/index.html" >Case study</a><a href="../labs/index.html" aria-current="page">Security lab</a></nav></header>
+<main>
+<article><small>02 / Local simulation</small><h1>Which sign-in needs attention<span>?</span></h1>
+<p>Review three simplified, fictional CloudTrail events. The rule flags a successful console sign-in by the root user. No AWS account is connected.</p>
+<div class="box"><small id="count"></small><pre id="event"></pre>
+<p>Does this event match the rule?</p>
+<div id="answers"><button>Flag sign-in</button> <button>Skip alert</button></div>
+<p id="result" role="status"></p><button hidden id="next">Next event →</button></div>
+<details><summary>How would this work in AWS?</summary><p>CloudTrail records the activity. An EventBridge rule matches the event and routes it to a target such as SNS for notification. Here, JavaScript checks the sample data locally.</p></details></article></main>
+<footer><small>Gideon Ekirigwe</small><nav><a href="https://github.com/ekirigwegideon">GitHub ↗</a><a href="https://www.linkedin.com/in/gideon-ekirigwe">LinkedIn ↗</a></nav></footer>
+<script src="../js/script.js"></script></body></html>

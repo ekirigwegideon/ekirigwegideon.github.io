@@ -1,0 +1,10 @@
+.env
+.env.*
+.aws/
+*.pem
+*.key
+*.tfstate*
+*.tfvars
+.terraform/
+.venv/
+__pycache__/

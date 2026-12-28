@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracing a 502 | Gideon Ekirigwe</title>
+<link rel="stylesheet" href="../css/style.css">
+</head><body>
+<header><a class="logo" href="../index.html">GE<span>.</span></a><nav><a href="../index.html" >Home</a><a href="../projects/index.html" aria-current="page">Case study</a><a href="../labs/index.html" >Security lab</a></nav></header>
+<main>
+<article><small>01 / AWS lab notes</small><h1>Tracing a 502 error in AWS<span>.</span></h1>
+<p>My vehicles API returned HTTP 502 when I tried to retrieve a record. The error appeared at API Gateway, but the missing permission was further down the request path.</p>
+<div class="box"><small>Request path</small><div class="flow">API Gateway → Lambda → DynamoDB</div><code>Missing permission · dynamodb:GetItem</code></div>
+<h2>What I changed</h2><p>The Lambda execution role needed permission to read an item from the vehicles table. I added <code>dynamodb:GetItem</code> to resolve the issue.</p>
+<h2>How I would verify the fix</h2><p>Request a known vehicle and check its ID in the response. Request a missing ID and check that the API handles it separately. Review the role to confirm that access is limited to the intended table.</p>
+<h2>What I learnt</h2><p>A 502 alone doesn’t identify the cause. When debugging a similar failure, I’d check the function logs for the failed operation before changing permissions.</p>
+<a class="button" href="../labs/index.html">Try the security lab →</a></article></main>
+<footer><small>Gideon Ekirigwe</small><nav><a href="https://github.com/ekirigwegideon">GitHub ↗</a><a href="https://www.linkedin.com/in/gideon-ekirigwe">LinkedIn ↗</a></nav></footer>
+<script src="../js/script.js"></script></body></html>
